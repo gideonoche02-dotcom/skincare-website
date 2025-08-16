@@ -1,0 +1,191 @@
+index.html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GlowCare – Test Store</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #fdfdfd;
+      color: #333;
+    }
+    header {
+      background: #4CAF50;
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 28px;
+    }
+    .hero {
+      text-align: center;
+      padding: 40px 20px;
+      background: #f1f1f1;
+    }
+    .hero img {
+      max-width: 300px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    .hero h2 {
+      margin-top: 20px;
+      font-size: 24px;
+    }
+    .price {
+      color: #4CAF50;
+      font-weight: bold;
+      font-size: 22px;
+      margin: 10px 0;
+    }
+    .btn {
+      display: inline-block;
+      background: #4CAF50;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 6px;
+      text-decoration: none;
+      font-size: 16px;
+    }
+    section {
+      padding: 40px 20px;
+      max-width: 800px;
+      margin: auto;
+    }
+    .reviews {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+    .reviews p {
+      font-style: italic;
+    }
+    footer {
+      background: #333;
+      color: white;
+      text-align: center;
+      padding: 20px;
+      margin-top: 40px;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    form {
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>GlowCare Official Store</h1>
+    <p>✨ 7,000+ Happy Customers | Free Shipping | 5⭐ Reviews</p>
+  </header>
+
+  <div class="hero">
+    <img src="https://via.placeholder.com/300x300.png?text=Product+Image" alt="Product">
+    <h2>GlowCare Moisture Mask</h2>
+    <p class="price" id="priceDisplay">$1.00</p>
+    <a href="#checkout" class="btn">Order Now</a>
+  </div>
+
+  <section>
+    <h2>Customer Testimonials</h2>
+    <div class="reviews">
+      <p>"This product changed my life! My skin has never looked better. ⭐⭐⭐⭐⭐"</p>
+      <small>- Sarah, UK</small>
+    </div>
+    <div class="reviews">
+      <p>"My partner even noticed the glow! Totally worth it. ⭐⭐⭐⭐⭐"</p>
+      <small>- James, Nigeria</small>
+    </div>
+    <div class="reviews">
+      <p>"Affordable, natural, and effective. Thank you GlowCare! ⭐⭐⭐⭐⭐"</p>
+      <small>- Maria, USA</small>
+    </div>
+  </section>
+
+  <section id="checkout">
+    <h2>Checkout</h2>
+    <form id="paymentForm">
+      <label>Full Name</label>
+      <input type="text" id="name" required>
+
+      <label>Email Address</label>
+      <input type="email" id="email" required>
+
+      <label>Phone Number</label>
+      <input type="tel" id="phone" required>
+
+      <label>Delivery Address</label>
+      <input type="text" id="address" required>
+
+      <label>Country</label>
+      <select id="country" required>
+        <option value="">Select Country</option>
+        <option value="NGN">Nigeria (₦)</option>
+        <option value="GHS">Ghana (₵)</option>
+        <option value="ZAR">South Africa (R)</option>
+        <option value="USD">USA ($)</option>
+        <option value="GBP">UK (£)</option>
+      </select>
+
+      <button type="submit" class="btn">Pay Now</button>
+    </form>
+  </section>
+
+  <footer>
+    <p>© 2025 GlowCare Store | Secure Payment Powered by Paystack</p>
+  </footer>
+
+  <script src="https://js.paystack.co/v1/inline.js"></script>
+  <script>
+    const paymentForm = document.getElementById('paymentForm');
+    const priceDisplay = document.getElementById('priceDisplay');
+    const priceUSD = 1; // base price for test
+
+    // update price dynamically when country changes
+    const exchangeRates = {
+      NGN: 1500, // example: 1 USD = 1500 NGN
+      GHS: 15,   // 1 USD = 15 GHS
+      ZAR: 18,   // 1 USD = 18 ZAR
+      USD: 1,
+      GBP: 0.8   // 1 USD = 0.8 GBP
+    };
+
+    document.getElementById('country').addEventListener('change', function() {
+      let curr = this.value;
+      if(curr && exchangeRates[curr]) {
+        let converted = (priceUSD * exchangeRates[curr]).toFixed(2);
+        priceDisplay.textContent = curr + " " + converted;
+      }
+    });
+
+    paymentForm.addEventListener("submit", payWithPaystack, false);
+
+    function payWithPaystack(e) {
+      e.preventDefault();
+
+      let handler = PaystackPop.setup({
+        key: 'pk_test_8ed9010838d48ba8348509a9b74aa9b559b1fa3a', // your test key
+        email: document.getElementById("email").value,
+        amount: 100, // kobo (₦1 = 100k) – here $1 test
+        currency: document.getElementById("country").value || "USD",
+        metadata: {
+          custom_fields: [
+            {
+              displ
